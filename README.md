@@ -2,7 +2,7 @@
 
 TokenWise is a free web app that helps engineering teams find out how much they're overpaying for LLM APIs and what to do about it. Describe your workload, get an instant cost breakdown, and see which model switches, caching settings, and batch pricing options save the most.
 
-Built for the Meterline intern assignment. Deployed at: **[TODO: add your Vercel URL here]**
+Built for the Meterline intern assignment. Deployed at: **https://llm-cost-optimizer-ssat.vercel.app**
 
 ---
 
@@ -115,4 +115,6 @@ Vitest has native TypeScript + ESM support, runs tests in parallel by default, a
 
 ## Live URL
 
-**[TODO: paste your Vercel URL here before submitting]**
+**https://llm-cost-optimizer-ssat.vercel.app**
+
+GitHub: **https://github.com/Suprith39/llm-cost-optimizer**
