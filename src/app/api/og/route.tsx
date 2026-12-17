@@ -1,8 +1,9 @@
 /**
- * GET /api/og?id=REPORT_ID
+ * GET /api/og?id=REPORT_ID&savings=MONTHLY_SAVINGS&monthly=CURRENT_MONTHLY
  *
  * Generates a dynamic Open Graph image showing the savings figure.
- * Uses @vercel/og (Edge Runtime).
+ * Rendered by Satori: every element with more than one child must have an
+ * explicit `display: flex`.
  */
 
 import { ImageResponse } from 'next/og';
@@ -31,8 +32,15 @@ export async function GET(request: NextRequest) {
           fontFamily: 'sans-serif',
         }}
       >
-        {/* Logo */}
-        <div style={{ display: 'flex', alignItems: 'center', marginBottom: 32 }}>
+        {/* Logo row */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginBottom: 32,
+          }}
+        >
           <div
             style={{
               background: '#6366f1',
@@ -48,47 +56,53 @@ export async function GET(request: NextRequest) {
           >
             ⚡
           </div>
-          <span style={{ color: '#e2e8f0', fontSize: 32, fontWeight: 700 }}>
+          <div style={{ color: '#e2e8f0', fontSize: 32, fontWeight: 700, display: 'flex' }}>
             TokenWise
-          </span>
+          </div>
         </div>
 
-        {/* Headline */}
+        {/* Headline row: "Save $" + amount + "/month on LLM costs" */}
         <div
           style={{
-            color: '#f8fafc',
+            display: 'flex',
+            alignItems: 'baseline',
+            justifyContent: 'center',
             fontSize: 56,
             fontWeight: 800,
-            textAlign: 'center',
-            lineHeight: 1.1,
-            maxWidth: 900,
+            maxWidth: 1000,
           }}
         >
-          Save{' '}
-          <span style={{ color: '#818cf8' }}>
-            ${Math.round(savingsNum).toLocaleString()}
-          </span>
-          /month on LLM costs
+          <div style={{ color: '#f8fafc', display: 'flex' }}>Save&nbsp;</div>
+          <div style={{ color: '#818cf8', display: 'flex' }}>
+            ${Math.round(savingsNum).toLocaleString('en-US')}
+          </div>
+          <div style={{ color: '#f8fafc', display: 'flex' }}>&nbsp;/month on LLM costs</div>
         </div>
 
+        {/* Reduction row */}
         {pct > 0 && (
           <div
             style={{
+              display: 'flex',
+              alignItems: 'baseline',
+              justifyContent: 'center',
               color: '#94a3b8',
               fontSize: 28,
               marginTop: 20,
-              textAlign: 'center',
             }}
           >
-            {pct}% reduction · from $
-            {Math.round(monthlyNum).toLocaleString()}/mo to $
-            {Math.round(monthlyNum - savingsNum).toLocaleString()}/mo
+            <div style={{ color: '#94a3b8', display: 'flex' }}>
+              {pct}% reduction · from $
+              {Math.round(monthlyNum).toLocaleString('en-US')}/mo to $
+              {Math.max(0, Math.round(monthlyNum - savingsNum)).toLocaleString('en-US')}/mo
+            </div>
           </div>
         )}
 
         {/* CTA */}
         <div
           style={{
+            display: 'flex',
             marginTop: 48,
             background: '#6366f1',
             color: 'white',
@@ -102,7 +116,14 @@ export async function GET(request: NextRequest) {
         </div>
 
         {/* Report reference */}
-        <div style={{ color: '#64748b', fontSize: 18, marginTop: 24 }}>
+        <div
+          style={{
+            color: '#64748b',
+            fontSize: 18,
+            marginTop: 24,
+            display: 'flex',
+          }}
+        >
           Report {id}
         </div>
       </div>
