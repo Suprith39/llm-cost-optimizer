@@ -30,10 +30,10 @@ graph TD
     O --> Q[Resend — transactional email]
 
     N --> R[/report/id — public shareable URL]
-    R --> S[GET /api/reports?id=...]
+    R --> S[report-store.ts — shared persistence layer]
     S --> M
     R --> T[GET /api/og — dynamic OG image]
-    T --> U[Vercel OG — Edge function]
+    T --> U[Vercel OG — Satori renderer]
 ```
 
 ---
@@ -46,7 +46,7 @@ graph TD
 4. **Valid parsed data** is shown to the user as a preview. Inferred fields are labelled. The user can edit before proceeding.
 5. User clicks "Calculate my savings". The form data (confirmed or manually filled) is sent to **POST /api/reports**.
 6. The **cost engine** (`src/lib/cost-engine.ts`) runs entirely in the Next.js API route — no LLM involved. It applies five levers in order (downgrade → caching → batch → routing → Meterline) and returns a `CostBreakdown` object.
-7. The report is stored in Supabase and assigned a `nanoid(10)` report ID.
+7. The report is stored via the shared persistence layer (`src/lib/report-store.ts`: Supabase primary, `globalThis` in-memory fallback) and assigned a `nanoid(10)` report ID. The public page imports this store directly rather than making an HTTP request to its own API — a self-fetch caused 404s when the fetch failed silently.
 8. The **Results page** renders inline in the same browser session, using the returned `CostBreakdown`.
 9. The report is accessible at `/report/{id}` — email and company name are stripped from the public view.
 10. If the user submits their email, **POST /api/leads** stores the lead in Supabase and sends a transactional email via Resend with the report link.
