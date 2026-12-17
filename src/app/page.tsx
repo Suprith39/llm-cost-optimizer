@@ -1,69 +1,221 @@
-import Image from "next/image";
+'use client';
 
-export default function Home() {
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { WorkloadForm } from '@/components/workload/WorkloadForm';
+import { IntakeBox } from '@/components/workload/IntakeBox';
+import { ResultsPage } from '@/components/results/ResultsPage';
+import { LeadCapture } from '@/components/results/LeadCapture';
+import type { WorkloadLine, CostBreakdown } from '@/types';
+import { nanoid } from 'nanoid';
+
+type AppState = 'input' | 'results';
+
+const DEFAULT_LINE: WorkloadLine = {
+  id: nanoid(6),
+  name: 'Workload 1',
+  provider: 'openai',
+  model: 'gpt-4o',
+  requestsPerMonth: 100000,
+  avgInputTokens: 500,
+  avgOutputTokens: 300,
+  taskType: 'chat',
+  qualityRequirement: 'good-enough',
+  repeatedPrefixShare: 0.3,
+  batchEligibleShare: 0.0,
+};
+
+const STORAGE_KEY = 'tokenwise_workload_v1';
+
+export default function HomePage() {
+  const [appState, setAppState] = useState<AppState>('input');
+  const [workloadLines, setWorkloadLines] = useState<WorkloadLine[]>([DEFAULT_LINE]);
+  const [costBreakdown, setCostBreakdown] = useState<CostBreakdown | null>(null);
+  const [reportId, setReportId] = useState<string | null>(null);
+  const [isCalculating, setIsCalculating] = useState(false);
+  const [showLeadCapture, setShowLeadCapture] = useState(false);
+  const [leadSubmitted, setLeadSubmitted] = useState(false);
+
+  // Persist workload to localStorage and restore it on mount.
+  // Restoration happens asynchronously (after hydration) to avoid a server/client
+  // markup mismatch: the server prerender always sees the default line.
+  useEffect(() => {
+    let restored: WorkloadLine[] | null = null;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as WorkloadLine[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          restored = parsed;
+        }
+      }
+    } catch {
+      // ignore parse errors
+    }
+    if (restored) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time hydration of persisted form state
+      setWorkloadLines(restored);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(workloadLines));
+    } catch {
+      // ignore storage errors
+    }
+  }, [workloadLines]);
+
+  async function handleCalculate() {
+    setIsCalculating(true);
+    try {
+      const res = await fetch('/api/reports', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ workload: workloadLines }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json();
+        alert(`Error: ${err.error}`);
+        return;
+      }
+
+      const data = await res.json();
+      setCostBreakdown(data.costBreakdown);
+      setReportId(data.reportId);
+      setAppState('results');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      alert('Failed to calculate costs. Please try again.');
+    } finally {
+      setIsCalculating(false);
+    }
+  }
+
+  function handleEditWorkload() {
+    setAppState('input');
+    setShowLeadCapture(false);
+  }
+
+  function handleIntakeParsed(lines: WorkloadLine[]) {
+    setWorkloadLines(lines);
+  }
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="min-h-screen">
+      {/* Header */}
+      <header className="border-b border-slate-800 sticky top-0 z-50 bg-slate-950/90 backdrop-blur">
+        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold text-xl">
+            <span className="text-2xl" aria-hidden>⚡</span>
+            <span className="text-white">Token<span className="text-indigo-400">Wise</span></span>
+          </Link>
+          <nav className="flex items-center gap-4 text-sm text-slate-400">
+            {appState === 'results' && (
+              <button
+                onClick={handleEditWorkload}
+                className="text-indigo-400 hover:text-indigo-300 transition-colors"
+              >
+                ← Edit workload
+              </button>
+            )}
+            {reportId && (
+              <a
+                href={`/report/${reportId}`}
+                className="text-slate-400 hover:text-slate-300 transition-colors"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Share report ↗
+              </a>
+            )}
+          </nav>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      </header>
+
+      <main>
+        {appState === 'input' ? (
+          <div className="max-w-4xl mx-auto px-4 py-10">
+            {/* Hero */}
+            <div className="text-center mb-10">
+              <h1 className="text-4xl sm:text-5xl font-extrabold text-white mb-4 leading-tight">
+                How much is your LLM bill<br />
+                <span className="text-indigo-400">costing you unnecessarily?</span>
+              </h1>
+              <p className="text-slate-400 text-lg max-w-2xl mx-auto">
+                Describe your workload. Get an instant breakdown of what you spend today,
+                which models would do the same job cheaper, and your total annual savings.
+              </p>
+            </div>
+
+            {/* AI Intake */}
+            <IntakeBox onParsed={handleIntakeParsed} />
+
+            {/* Manual Form */}
+            <WorkloadForm
+              lines={workloadLines}
+              onChange={setWorkloadLines}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+
+            {/* Calculate Button */}
+            <div className="mt-8 text-center">
+              <button
+                onClick={handleCalculate}
+                disabled={isCalculating || workloadLines.length === 0}
+                className="bg-indigo-500 hover:bg-indigo-600 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold text-lg px-10 py-4 rounded-xl transition-colors shadow-lg shadow-indigo-500/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+                aria-label="Calculate LLM costs"
+              >
+                {isCalculating ? (
+                  <span className="flex items-center gap-2">
+                    <span className="animate-spin">⏳</span> Calculating…
+                  </span>
+                ) : (
+                  'Calculate my savings →'
+                )}
+              </button>
+              <p className="text-slate-500 text-sm mt-3">
+                Free · No login required · Results in seconds
+              </p>
+            </div>
+          </div>
+        ) : (
+          <>
+            {costBreakdown && (
+              <ResultsPage
+                costBreakdown={costBreakdown}
+                reportId={reportId ?? ''}
+                onShowLeadCapture={() => setShowLeadCapture(true)}
+                onEdit={handleEditWorkload}
+              />
+            )}
+            {showLeadCapture && reportId && costBreakdown && !leadSubmitted && (
+              <div className="max-w-4xl mx-auto px-4 pb-16">
+                <LeadCapture
+                  reportId={reportId}
+                  monthlySavings={
+                    costBreakdown.currentMonthlyCost - costBreakdown.optimisedMonthlyCost
+                  }
+                  onSubmitted={() => setLeadSubmitted(true)}
+                />
+              </div>
+            )}
+          </>
+        )}
       </main>
+
+      <footer className="border-t border-slate-800 mt-20 py-8 text-center text-slate-500 text-sm">
+        <p>
+          TokenWise · Built for{' '}
+          <a href="#" className="text-indigo-400 hover:underline">
+            Meterline
+          </a>{' '}
+          · Prices verified December 2026
+        </p>
+        <p className="mt-1 text-slate-600">
+          Savings estimates are based on published API pricing. Actual savings depend on your implementation.
+        </p>
+      </footer>
     </div>
   );
 }
