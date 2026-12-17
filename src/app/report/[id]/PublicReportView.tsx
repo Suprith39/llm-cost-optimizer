@@ -1,36 +1,10 @@
 'use client';
 
 import Link from 'next/link';
+import type { PublicReportDto } from '@/lib/report-store';
 import { formatCurrency, formatPct } from '@/lib/utils';
 
-interface PublicReport {
-  id: string;
-  createdAt: string;
-  costBreakdown: {
-    currentMonthlyCost: number;
-    optimisedMonthlyCost: number;
-    annualSavings: number;
-    leverSavings: {
-      modelDowngrade: number;
-      caching: number;
-      batchPricing: number;
-      routing: number;
-      committedCapacity: number;
-    };
-    perLineCosts: Array<{
-      lineId: string;
-      lineName: string;
-      currentModel: string;
-      recommendedModel: string;
-      currentMonthlyCost: number;
-      optimisedMonthlyCost: number;
-      monthlySavings: number;
-      reason: string;
-    }>;
-  };
-}
-
-export function PublicReportView({ report }: { report: PublicReport }) {
+export function PublicReportView({ report }: { report: PublicReportDto }) {
   const { costBreakdown, createdAt } = report;
   const monthlySavings =
     costBreakdown.currentMonthlyCost - costBreakdown.optimisedMonthlyCost;

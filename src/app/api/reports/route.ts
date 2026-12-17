@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { nanoid } from 'nanoid';
 import { calculateCostBreakdown } from '@/lib/cost-engine';
+import { saveReport, getPublicReportById } from '@/lib/report-store';
 import type { WorkloadLine, Report } from '@/types';
 
 const WorkloadLineSchema = z.object({
@@ -30,59 +31,8 @@ const CreateReportSchema = z.object({
   workload: z.array(WorkloadLineSchema).min(1).max(10),
 });
 
-// In-memory store for when Supabase is not configured
-// In production, this is replaced by Supabase
-const memoryStore = new Map<string, Report>();
-
-async function saveReport(report: Report): Promise<void> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (supabaseUrl && supabaseKey) {
-    const { createClient } = await import('@supabase/supabase-js');
-    const supabase = createClient(supabaseUrl, supabaseKey);
-    const { error } = await supabase.from('reports').insert({
-      id: report.id,
-      created_at: report.createdAt,
-      workload: report.workload,
-      cost_breakdown: report.costBreakdown,
-    });
-    if (error) {
-      console.error('Supabase error:', error);
-      memoryStore.set(report.id, report);
-    }
-  } else {
-    memoryStore.set(report.id, report);
-  }
-}
-
-async function getReport(id: string): Promise<Report | null> {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (supabaseUrl && supabaseKey) {
-    const { createClient } = await import('@supabase/supabase-js');
-    const supabase = createClient(supabaseUrl, supabaseKey);
-    const { data, error } = await supabase
-      .from('reports')
-      .select('*')
-      .eq('id', id)
-      .single();
-
-    if (error || !data) {
-      return memoryStore.get(id) ?? null;
-    }
-
-    return {
-      id: data.id,
-      createdAt: data.created_at,
-      workload: data.workload,
-      costBreakdown: data.cost_breakdown,
-    };
-  }
-
-  return memoryStore.get(id) ?? null;
-}
+// In-memory fallback for when Supabase is not configured lives in
+// src/lib/report-store.ts, shared with the public report page.
 
 export async function POST(request: NextRequest) {
   let body: unknown;
@@ -130,26 +80,10 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Missing id parameter' }, { status: 400 });
   }
 
-  const report = await getReport(id);
+  const report = await getPublicReportById(id);
   if (!report) {
     return NextResponse.json({ error: 'Report not found' }, { status: 404 });
   }
 
-  // Strip PII for public view
-  const publicReport = {
-    id: report.id,
-    createdAt: report.createdAt,
-    workload: report.workload.map((w) => ({
-      id: w.id,
-      name: w.name,
-      provider: w.provider,
-      model: w.model,
-      requestsPerMonth: w.requestsPerMonth,
-      taskType: w.taskType,
-      qualityRequirement: w.qualityRequirement,
-    })),
-    costBreakdown: report.costBreakdown,
-  };
-
-  return NextResponse.json(publicReport);
+  return NextResponse.json(report);
 }
