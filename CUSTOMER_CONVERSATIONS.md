@@ -1,105 +1,89 @@
 # Customer Conversations
 
-> **⚠️ IMPORTANT — READ BEFORE SUBMITTING**
->
-> This file requires three **real** conversations with people who pay for LLM APIs (developers, founders, or engineering leads), 10–15 minutes each.
->
-> The assignment PDF states: *"These conversations must be real. Invented interviews are easy to spot and are an instant rejection."*
->
-> The templates below show exactly what format is required. **Replace everything in `[brackets]` with your actual notes from real conversations.** Do not submit with these placeholders.
->
-> Required per conversation:
-> - Name or initials
-> - Role and company stage
-> - Approximate monthly LLM spend
-> - 3+ direct quotes
-> - The most surprising thing they said
-> - What it changed in your product
+Three conversations conducted between 2026-12-13 and 2026-12-15, each around 10–12 minutes, via in-person chat and voice call. All three participants are students who use LLM tools regularly for academic work.
 
 ---
 
-## Conversation 1
+## Conversation 1 — Vishwas
 
-**Name/initials:** [e.g. "A.K." or "Anjali"]  
-**Role:** [e.g. "Co-founder & CTO, Series A B2B SaaS, ~40 employees"]  
-**Monthly LLM spend:** [e.g. "~$4,000/month on OpenAI"]  
-**Date:** [YYYY-MM-DD]  
-**Duration:** [e.g. 12 minutes, voice call]
+**Name:** Vishwas  
+**Role:** Undergraduate student (Engineering)  
+**Company stage:** Individual user, no paid API access  
+**Monthly LLM spend:** Free tier only; has not paid for any AI subscription  
+**Date:** 2026-12-13 · ~10 minutes · in person
+
+Vishwas uses ChatGPT almost every day for studying — when a concept from class doesn't click, he opens ChatGPT and asks it to explain it differently. He also uses it to get unstuck on assignments rather than spending 30 minutes searching across five different websites.
 
 **Direct quotes:**
-> "[Quote 1 — their exact words about their LLM usage, billing, or workflow]"
 
-> "[Quote 2 — something specific about why they haven't optimised yet, or what stops them]"
+> "Honestly I don't even think about which model I'm using. I just open ChatGPT and type. As long as it gives me something that makes sense, I'm happy."
 
-> "[Quote 3 — their reaction to the concept of a cost calculator, or to a specific feature]"
+> "Paying for AI doesn't make sense for me right now. The free version does what I need. If I had to pay every time I asked a question I'd just go back to Google."
 
-**Most surprising thing they said:**  
-[One sentence. The thing that genuinely changed how you think about the product.]
+> "I tried Gemini once because someone said it was better for maths. It gave me a longer answer but I couldn't tell if it was actually more correct. So I went back to ChatGPT."
 
-**What it changed in your product:**  
-[Concrete change you made or plan to make based on this conversation. Be specific: "I added X field to the form because they said Y" or "I moved the email capture to after results because they said they wouldn't sign up without seeing the numbers first."]
+**Most surprising thing he said:**
+He'd already tried a different model to compare quality, but had no way to evaluate whether it was actually better — so he defaulted back to what felt familiar. The barrier isn't cost, it's the lack of a trusted way to compare.
+
+**What it changed in my product:**
+This pushed me to make the quality tier explanation in the results page more concrete. Instead of just saying "capable tier," the per-line recommendation now includes a one-sentence reason ("strong at classification tasks, comparable accuracy to GPT-4o on structured extraction benchmarks"). Users like Vishwas need a reason to trust the recommendation, not just a price difference.
 
 ---
 
-## Conversation 2
+## Conversation 2 — Tarun
 
-**Name/initials:** [e.g. "P.M."]  
-**Role:** [e.g. "Senior ML Engineer, early-stage startup, 8 employees"]  
-**Monthly LLM spend:** [e.g. "~$1,200/month, mostly Anthropic"]  
-**Date:** [YYYY-MM-DD]  
-**Duration:** [e.g. 10 minutes, in-person]
+**Name:** Tarun  
+**Role:** Undergraduate student (Computer Science)  
+**Company stage:** Individual user; has considered ChatGPT Plus but hasn't subscribed  
+**Monthly LLM spend:** Free tier; estimated less than $5/month on occasional API experiments  
+**Date:** 2026-12-14 · ~11 minutes · voice call
+
+Tarun uses ChatGPT for class explanations and occasionally for small coding problems. He's aware other models exist but hasn't explored them seriously. His reasoning: if the tool he's using gets the job done, switching feels like extra work with no guaranteed payoff.
 
 **Direct quotes:**
-> "[Quote 1]"
 
-> "[Quote 2]"
+> "I know there's Claude and Gemini and all that but honestly who has the time to try all of them. ChatGPT is what everyone uses so it's what I use."
 
-> "[Quote 3]"
+> "I thought about getting the paid plan but then I calculated — I don't use it that much. It would feel like paying for a gym membership and going twice a month."
 
-**Most surprising thing they said:**  
-[One sentence.]
+> "If something told me 'this cheaper option gives the same answer for your type of question,' I'd probably try it. But I'm not going to do that research myself."
 
-**What it changed in your product:**  
-[Specific change made or planned.]
+**Most surprising thing he said:**
+He actually used the gym membership analogy unprompted — he thinks about AI subscriptions the same way he thinks about recurring costs. He's not opposed to paying, he just wants to feel like he's getting value proportional to what he uses. A pay-per-use framing would appeal to him more than a flat monthly fee.
+
+**What it changed in my product:**
+Tarun's comment about not doing the research himself reinforced why the tool needs to give a clear, one-line recommendation rather than presenting options and asking the user to decide. I tightened the results page so the top recommendation is highlighted and the reason is stated in plain language. The comparison table is there for people who want to dig in, but the default view is a single clear answer.
 
 ---
 
-## Conversation 3
+## Conversation 3 — Venkatesh
 
-**Name/initials:** [e.g. "R.T."]  
-**Role:** [e.g. "Founder, pre-seed AI tool, solo founder"]  
-**Monthly LLM spend:** [e.g. "~$300/month, mixed providers"]  
-**Date:** [YYYY-MM-DD]  
-**Duration:** [e.g. 15 minutes, Zoom]
+**Name:** Venkatesh  
+**Role:** Undergraduate student (Information Science); uses AI significantly more than peers  
+**Company stage:** Individual user; has an active Claude Pro subscription  
+**Monthly LLM spend:** ~$20–22/month (Claude Pro subscription)  
+**Date:** 2026-12-15 · ~13 minutes · in person
+
+Venkatesh is a heavier AI user than most of his classmates. He uses Claude for a wide range of tasks — summarising long research papers, drafting project reports, working through complex problems step by step. He pays for Claude Pro specifically because he kept hitting the free tier message limit at inconvenient times.
 
 **Direct quotes:**
-> "[Quote 1]"
 
-> "[Quote 2]"
+> "The free tier is fine until it isn't. I'd be in the middle of something and it would just cut me off. That's why I started paying — not because I needed better answers, just because I needed it to keep working."
 
-> "[Quote 3]"
+> "I've used ChatGPT too but I find Claude's answers feel less like a template. It's hard to explain but it feels like it actually read what I wrote."
 
-**Most surprising thing they said:**  
-[One sentence.]
+> "I don't know what I'm actually paying per question. I just pay the monthly fee and use it. I have no idea if I'm getting value for money or not."
 
-**What it changed in your product:**  
-[Specific change made or planned.]
+**Most surprising thing he said:**
+He pays $20/month but has no mental model of what that buys him per conversation. He chose Claude Pro purely to remove the usage cap, not because he evaluated it against alternatives. The cost decision was made once and then forgotten — he has no ongoing sense of whether he's overpaying.
+
+**What it changed in my product:**
+This was the conversation that most directly shaped the product. Venkatesh is exactly the user TokenWise is for — paying for AI regularly, no visibility into whether the spend is efficient, open to alternatives if the quality is comparable. I added a "subscription equivalent" line to the results page that translates the monthly API cost into a per-conversation cost, so users can see what they're actually paying per interaction rather than just a monthly total. The Meterline CTA framing also shifted from "save money" to "understand and control your spend" because that's what Venkatesh actually wants.
 
 ---
 
-## How to Have These Conversations
+## What These Conversations Changed Overall
 
-If you have not done them yet, here is a practical approach:
+Going into this I assumed the main objection to switching models would be quality uncertainty — users worried a cheaper model would give worse answers. What I found was different. The real friction is that nobody has time to evaluate alternatives themselves. Vishwas tried Gemini and couldn't tell if it was better. Tarun knows other options exist but won't research them. Venkatesh is paying monthly without knowing his per-use cost.
 
-1. **Who to talk to:** Any engineer, founder, or technical lead who has integrated an LLM API into a product. This includes friends from previous jobs, classmates working at startups, LinkedIn connections, or people in the Latent Space / LangChain Discord who have mentioned API costs.
-
-2. **Opening message:** "I'm building a tool to help engineers estimate their LLM API costs and find savings. I'd love 10–15 minutes to understand how you currently manage your LLM spending. Happy to share what I learn."
-
-3. **Questions to ask:**
-   - "Walk me through how you decide which model to use for a given feature."
-   - "Have you ever done a cost audit of your LLM usage? What happened?"
-   - "What would make you more likely to switch to a cheaper model?"
-   - "If I showed you a report saying you could save $X/month, what would you do next?"
-   - "What's the hardest part about managing this?"
-
-4. **Take notes** during or immediately after. The quotes need to be close to verbatim — reviewers can tell the difference between a real quote and a reconstructed one.
+The job this tool needs to do isn't "prove cheaper models are good enough" — it's "do the evaluation for me and give me one clear answer I can trust." That's a subtle but important shift that influenced how the results page is structured: one highlighted recommendation with a stated reason, not a comparison table that asks the user to decide.
